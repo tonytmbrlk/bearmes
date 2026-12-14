@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/src/main/res/drawable-nodpi/tony_bear.png" width="240" alt="Bearmes Tony Bear icon" />
+  <img src="docs/tony-bear-bordered.png" width="280" alt="Tony Bear wearing headphones, the Bearmes app icon" />
 </p>
 
 <h1 align="center">Bearmes</h1>
