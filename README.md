@@ -99,4 +99,4 @@ Application data is excluded from Android backup. Release APKs, local SDK paths,
 
 Bearmes source code and documentation are open source under the [MIT License](LICENSE).
 
-The Tony Bear artwork, application icons, and Bearmes branding are not covered by the MIT License. See [BRANDING.md](BRANDING.md) for the asset and branding terms.
+The Tony Bear artwork and application icons are not covered by the MIT License. See [ARTWORK.md](ARTWORK.md) for the asset terms.
