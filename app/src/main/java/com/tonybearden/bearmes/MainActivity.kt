@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -31,6 +32,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -143,9 +145,26 @@ class MainActivity : androidx.activity.ComponentActivity() {
         val progress = ProgressBar(this).apply { isIndeterminate = true }
         val progressParams = android.widget.FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER)
         val view = WebView(this).also { webView = it }
+        val appMenu = TextView(this).apply {
+            text = "⋮"
+            textSize = 24f
+            gravity = Gravity.CENTER
+            contentDescription = "Bearmes menu"
+            elevation = dp(6).toFloat()
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadii = floatArrayOf(dp(14f), dp(14f), 0f, 0f, 0f, 0f, dp(14f), dp(14f))
+                setColor(if (isDarkMode()) 0xCC292731.toInt() else 0xDDF2F0F7.toInt())
+            }
+            setOnClickListener { showAppMenu(this, url) }
+        }
         configureWebView(view, url, progress)
         container.addView(view, android.widget.FrameLayout.LayoutParams(-1, -1))
         container.addView(progress, progressParams)
+        container.addView(
+            appMenu,
+            android.widget.FrameLayout.LayoutParams(dp(34), dp(52), Gravity.END or Gravity.CENTER_VERTICAL)
+        )
         applySafeInsets(container)
         setContentView(container)
         view.loadUrl(url)
@@ -340,6 +359,24 @@ class MainActivity : androidx.activity.ComponentActivity() {
         } else finish()
     }
 
+    private fun showAppMenu(anchor: View, url: String) {
+        PopupMenu(this, anchor).apply {
+            menu.add("Change server").setOnMenuItemClickListener {
+                showConfiguration(url)
+                true
+            }
+            menu.add("Reload Hermes").setOnMenuItemClickListener {
+                webView?.reload()
+                true
+            }
+            menu.add("App settings").setOnMenuItemClickListener {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                true
+            }
+            show()
+        }
+    }
+
     private fun sameTrustedOrigin(uri: Uri, trusted: URI): Boolean =
         uri.scheme.equals(trusted.scheme, true) && uri.host.equals(trusted.host, true) && effectivePort(uri) == effectivePort(trusted)
 
@@ -385,6 +422,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
     private fun verticalLayout() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     private fun matchWrap(top: Int = 0) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(top) }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private fun dp(value: Float) = value * resources.displayMetrics.density
     private fun applySafeInsets(
         view: View,
         baseLeft: Int = 0,
