@@ -11,6 +11,10 @@ Bearmes is a small native Android WebView shell for a self-hosted Hermes web int
 - Android file picker uploads and Download Manager downloads
 - Back navigation, keyboard resize, system dark-mode propagation, and normal TLS validation
 - Native connection failure screen with Retry and Change Server
+- Native edge menu for changing servers, reloading Hermes, or opening app settings
+- Hermes identity verification through the server's `/api/health` contract
+
+Tap the narrow **⋮** handle on the right edge from any Hermes page to change servers.
 
 ## Reproducible Linux build
 
