@@ -12,6 +12,7 @@
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-native-7F52FF?logo=kotlin&logoColor=white" />
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" />
   <img alt="Release 1.1.5" src="https://img.shields.io/badge/release-1.1.5-111318" />
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue" /></a>
 </p>
 
 Bearmes is a focused Kotlin and Android WebView shell for an existing Hermes deployment. It renders the real live Hermes interface and uses Hermes's own login flow—there is no independent API client, authentication system, relay, backend, or local model runtime.
@@ -93,3 +94,9 @@ HTTPS certificates are validated by Android's normal system trust store; Bearmes
 Bluetooth audio uses Android's normal media and input routing. It must be verified on physical hardware; the project does not claim device-specific Bluetooth behavior without that test.
 
 Application data is excluded from Android backup. Release APKs, local SDK paths, build output, and signing material are excluded from version control.
+
+## License
+
+Bearmes source code and documentation are open source under the [MIT License](LICENSE).
+
+The Tony Bear artwork, application icons, and Bearmes branding are not covered by the MIT License. See [BRANDING.md](BRANDING.md) for the asset and branding terms.
