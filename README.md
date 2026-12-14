@@ -1,6 +1,20 @@
-# Bearmes
+<p align="center">
+  <img src="app/src/main/res/drawable-nodpi/tony_bear.png" width="240" alt="Bearmes Tony Bear icon" />
+</p>
 
-Bearmes is a small native Android WebView shell for a self-hosted Hermes web interface. It has no independent API client, authentication system, relay, backend, or model runtime.
+<h1 align="center">Bearmes</h1>
+
+<p align="center">
+  <strong>A lightweight native Android home for your self-hosted Hermes web interface.</strong>
+</p>
+
+<p align="center">
+  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-native-7F52FF?logo=kotlin&logoColor=white" />
+  <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" />
+  <img alt="Release 1.1.5" src="https://img.shields.io/badge/release-1.1.5-111318" />
+</p>
+
+Bearmes is a focused Kotlin and Android WebView shell for an existing Hermes deployment. It renders the real live Hermes interface and uses Hermes's own login flow—there is no independent API client, authentication system, relay, backend, or local model runtime.
 
 ## Features
 
@@ -13,12 +27,26 @@ Bearmes is a small native Android WebView shell for a self-hosted Hermes web int
 - Native connection failure screen with Retry and Change Server
 - Native edge menu for changing servers, reloading Hermes, or opening app settings
 - Hermes identity verification through the server's `/api/health` contract
+- Launcher icon and Android splash screen using the monochrome Tony Bear artwork
 
 Tap the narrow **⋮** handle on the right edge from any Hermes page to change servers.
 
+## How it works
+
+Bearmes stores one configured server URL, verifies its Hermes health response, and then opens that origin in a native WebView. Hermes remains responsible for the interface, authentication, conversations, and server-side behavior. WebView cookies and web storage persist across ordinary app restarts and updates.
+
+The application intentionally stays small: one Android activity, one server verifier, AndroidX compatibility libraries, and no general-purpose application framework.
+
+Current release: **1.1.5** (`versionCode 7`). The primary physical test device is a Samsung Galaxy S25 Ultra. Bluetooth behavior still requires device-specific testing and is not claimed as universally verified.
+
 ## Reproducible Linux build
 
-Requirements: JDK 17+, Android SDK Platform 35, Android SDK Build Tools 35.0.0, and `ANDROID_HOME` set.
+Requirements:
+
+- Linux with JDK 17 or newer
+- Android SDK Platform 35
+- Android SDK Build Tools 35.0.0
+- `ANDROID_HOME` pointing to the Android SDK
 
 ```bash
 ./gradlew --no-daemon clean test assembleDebug
@@ -35,10 +63,10 @@ cp keystore.properties.example keystore.properties
 Edit `keystore.properties`, then build:
 
 ```bash
-./gradlew --no-daemon clean assembleRelease
+./gradlew --no-daemon clean test assembleRelease
 ```
 
-The APK is written beneath `app/build/outputs/apk/`. Never commit the keystore or `keystore.properties`.
+The signed APK is written to `app/build/outputs/apk/release/app-release.apk`. Never commit the keystore or `keystore.properties`; both are ignored by Git.
 
 ## Install and update without losing data
 
@@ -56,8 +84,12 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 
 `adb install -r` preserves the configured server, cookies, web storage, and login session. Do not uninstall the app or clear its storage. Back up the release keystore and its passwords; Android will reject an update signed with a different key.
 
+You can also copy or download the APK directly onto the phone and open it with Android's package installer. Approve installation from that source when Android asks. Installing a newer APK over the existing app preserves data as long as the application ID and signing key are unchanged.
+
 ## Security notes
 
 HTTPS certificates are validated by Android's normal system trust store; Bearmes never bypasses certificate errors. Cleartext HTTP is accepted only after an explicit warning and app navigation/resource policy limits it to the configured host. Android WebView generally requires HTTPS for microphone access, even when the app permits a trusted HTTP server.
 
 Bluetooth audio uses Android's normal media and input routing. It must be verified on physical hardware; the project does not claim device-specific Bluetooth behavior without that test.
+
+Application data is excluded from Android backup. Release APKs, local SDK paths, build output, and signing material are excluded from version control.
