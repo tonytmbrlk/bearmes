@@ -36,6 +36,9 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import java.io.ByteArrayInputStream
 import java.net.URI
 
@@ -64,6 +67,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = handleBack()
         })
@@ -104,6 +108,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
         root.addView(input, matchWrap())
         root.addView(connect, matchWrap(top = 16))
         root.setBackgroundColor(if (dark) Color.rgb(18, 18, 18) else Color.WHITE)
+        applySafeInsets(root, dp(28), dp(28), dp(28), dp(28))
         setContentView(root)
         input.requestFocus()
     }
@@ -141,6 +146,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
         configureWebView(view, url, progress)
         container.addView(view, android.widget.FrameLayout.LayoutParams(-1, -1))
         container.addView(progress, progressParams)
+        applySafeInsets(container)
         setContentView(container)
         view.loadUrl(url)
     }
@@ -161,7 +167,11 @@ class MainActivity : androidx.activity.ComponentActivity() {
             mediaPlaybackRequiresUserGesture = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             setSupportMultipleWindows(false)
-            builtInZoomControls = false
+            useWideViewPort = true
+            loadWithOverviewMode = false
+            textZoom = 100
+            setSupportZoom(true)
+            builtInZoomControls = true
             displayZoomControls = false
             userAgentString = "$userAgentString Bearmes/1.0"
         }
@@ -304,6 +314,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
             text = "Change Server"
             setOnClickListener { showConfiguration(url) }
         }, matchWrap(top = 8))
+        applySafeInsets(root, dp(28), dp(28), dp(28), dp(28))
         setContentView(root)
     }
 
@@ -374,6 +385,26 @@ class MainActivity : androidx.activity.ComponentActivity() {
     private fun verticalLayout() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     private fun matchWrap(top: Int = 0) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(top) }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private fun applySafeInsets(
+        view: View,
+        baseLeft: Int = 0,
+        baseTop: Int = 0,
+        baseRight: Int = 0,
+        baseBottom: Int = 0
+    ) {
+        ViewCompat.setOnApplyWindowInsetsListener(view) { target, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            target.setPadding(
+                baseLeft + systemBars.left,
+                baseTop + systemBars.top,
+                baseRight + systemBars.right,
+                baseBottom + maxOf(systemBars.bottom, ime.bottom)
+            )
+            insets
+        }
+        ViewCompat.requestApplyInsets(view)
+    }
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     private fun isDarkMode() = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
