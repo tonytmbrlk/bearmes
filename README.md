@@ -11,7 +11,7 @@
 <p align="center">
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-native-7F52FF?logo=kotlin&logoColor=white" />
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" />
-  <img alt="Release 1.1.5" src="https://img.shields.io/badge/release-1.1.5-111318" />
+  <img alt="Release 1.2.0" src="https://img.shields.io/badge/release-1.2.0-111318" />
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue" /></a>
 </p>
 
@@ -19,6 +19,7 @@ Bearmes is a focused Kotlin and Android WebView shell for an existing Hermes dep
 
 ## Features
 
+- Named, saved Hermes environments with one-tap switching
 - First-run server configuration for HTTPS or explicitly trusted HTTP URLs
 - Tailscale MagicDNS names and custom ports
 - Persistent WebView cookies, local storage, and login sessions
@@ -26,19 +27,19 @@ Bearmes is a focused Kotlin and Android WebView shell for an existing Hermes dep
 - Android file picker uploads and Download Manager downloads
 - Back navigation, keyboard resize, system dark-mode propagation, and normal TLS validation
 - Native connection failure screen with Retry and Change Server
-- Native edge menu for changing servers, reloading Hermes, or opening app settings
+- Native edge menu for switching environments, managing connections, reloading Hermes, or opening app settings
 - Hermes identity verification through the server's `/api/health` contract
 - Launcher icon and Android splash screen using the monochrome Tony Bear artwork
 
-Tap the narrow **⋮** handle on the right edge from any Hermes page to change servers.
+Tap the narrow **⋮** handle on the right edge from any Hermes page to switch or manage environments.
 
 ## How it works
 
-Bearmes stores one configured server URL, verifies its Hermes health response, and then opens that origin in a native WebView. Hermes remains responsible for the interface, authentication, conversations, and server-side behavior. WebView cookies and web storage persist across ordinary app restarts and updates.
+Bearmes stores named server connections, verifies each Hermes health response, and opens the selected origin in a native WebView. Hermes remains responsible for the interface, authentication, conversations, privileges, and server-side behavior. WebView cookies and web storage persist across ordinary app restarts, environment switches, and updates. Existing single-server installations migrate automatically when upgraded.
 
 The application intentionally stays small: one Android activity, one server verifier, AndroidX compatibility libraries, and no general-purpose application framework.
 
-Current release: **1.1.5** (`versionCode 7`). The primary physical test device is a Samsung Galaxy S25 Ultra. Bluetooth behavior still requires device-specific testing and is not claimed as universally verified.
+Current release: **1.2.0** (`versionCode 10`). The primary physical test device is a Samsung Galaxy S25 Ultra. Bluetooth behavior still requires device-specific testing and is not claimed as universally verified.
 
 ## Reproducible Linux build
 
@@ -83,7 +84,7 @@ Update later with an APK signed by the **same keystore** and the same applicatio
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-`adb install -r` preserves the configured server, cookies, web storage, and login session. Do not uninstall the app or clear its storage. Back up the release keystore and its passwords; Android will reject an update signed with a different key.
+`adb install -r` preserves saved environments, cookies, web storage, and login sessions. Do not uninstall the app or clear its storage. Back up the release keystore and its passwords; Android will reject an update signed with a different key.
 
 You can also copy or download the APK directly onto the phone and open it with Android's package installer. Approve installation from that source when Android asks. Installing a newer APK over the existing app preserves data as long as the application ID and signing key are unchanged.
 
