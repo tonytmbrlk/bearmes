@@ -198,7 +198,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
             appMenu,
             android.widget.FrameLayout.LayoutParams(dp(34), dp(52), Gravity.END or Gravity.CENTER_VERTICAL)
         )
-        applySafeInsets(container, padSystemBars = false)
+        applySafeInsets(container)
         setContentView(container)
         view.loadUrl(url)
     }
@@ -474,7 +474,10 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 baseRight + (bars?.right ?: 0),
                 baseBottom + maxOf(bars?.bottom ?: 0, ime.bottom)
             )
-            insets
+            // The native container is the single owner of safe areas. Returning
+            // the original insets would also expose them to Chromium's CSS
+            // env(safe-area-inset-*), making viewport-fit=cover pages pad twice.
+            WindowInsetsCompat.CONSUMED
         }
         ViewCompat.requestApplyInsets(view)
     }
