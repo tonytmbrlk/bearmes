@@ -198,7 +198,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
             appMenu,
             android.widget.FrameLayout.LayoutParams(dp(34), dp(52), Gravity.END or Gravity.CENTER_VERTICAL)
         )
-        applySafeInsets(container)
+        applySafeInsets(container, padSystemBars = false)
         setContentView(container)
         view.loadUrl(url)
     }
@@ -209,7 +209,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
             setAcceptCookie(true)
             setAcceptThirdPartyCookies(view, true)
         }
-        view.setBackgroundColor(if (isDarkMode()) Color.rgb(18, 18, 18) else Color.WHITE)
+        view.setBackgroundColor(Color.TRANSPARENT)
         view.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -462,16 +462,17 @@ class MainActivity : androidx.activity.ComponentActivity() {
         baseLeft: Int = 0,
         baseTop: Int = 0,
         baseRight: Int = 0,
-        baseBottom: Int = 0
+        baseBottom: Int = 0,
+        padSystemBars: Boolean = true
     ) {
         ViewCompat.setOnApplyWindowInsetsListener(view) { target, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bars = if (padSystemBars) insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()) else null
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             target.setPadding(
-                baseLeft + systemBars.left,
-                baseTop + systemBars.top,
-                baseRight + systemBars.right,
-                baseBottom + maxOf(systemBars.bottom, ime.bottom)
+                baseLeft + (bars?.left ?: 0),
+                baseTop + (bars?.top ?: 0),
+                baseRight + (bars?.right ?: 0),
+                baseBottom + maxOf(bars?.bottom ?: 0, ime.bottom)
             )
             insets
         }
