@@ -43,12 +43,14 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.ByteArrayInputStream
 import java.net.URI
+import java.util.concurrent.Executors
 
 class MainActivity : androidx.activity.ComponentActivity() {
     private val prefs by lazy { getSharedPreferences("bearmes", MODE_PRIVATE) }
     private var webView: WebView? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingWebPermission: PermissionRequest? = null
+    private val verifierExecutor = Executors.newSingleThreadExecutor()
 
     private val filePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val callback = fileCallback ?: return@registerForActivityResult
@@ -103,22 +105,33 @@ class MainActivity : androidx.activity.ComponentActivity() {
         }
         val connect = Button(this).apply {
             text = "Connect"
-            setOnClickListener { validateAndSave(input.text.toString()) }
+        }
+        val verificationProgress = ProgressBar(this).apply { visibility = View.GONE }
+        val verificationStatus = TextView(this).apply {
+            gravity = Gravity.CENTER
+            textSize = 14f
+        }
+        connect.setOnClickListener {
+            validateAndSave(input.text.toString(), connect, verificationProgress, verificationStatus)
         }
         root.addView(title, matchWrap())
         root.addView(help, matchWrap())
         root.addView(input, matchWrap())
         root.addView(connect, matchWrap(top = 16))
+        root.addView(verificationProgress, matchWrap(top = 8))
+        root.addView(verificationStatus, matchWrap(top = 8))
         root.setBackgroundColor(if (dark) Color.rgb(18, 18, 18) else Color.WHITE)
         applySafeInsets(root, dp(28), dp(28), dp(28), dp(28))
         setContentView(root)
         input.requestFocus()
     }
 
-    private fun validateAndSave(raw: String) {
+    private fun validateAndSave(raw: String, button: Button, progress: ProgressBar, status: TextView) {
         val normalized = raw.trim().trimEnd('/')
         val uri = try { URI(normalized) } catch (_: Exception) { null }
-        if (uri == null || uri.scheme !in setOf("http", "https") || uri.host.isNullOrBlank() || uri.userInfo != null) {
+        if (uri == null || uri.scheme !in setOf("http", "https") || uri.host.isNullOrBlank() ||
+            uri.userInfo != null || uri.query != null || uri.fragment != null
+        ) {
             toast("Enter a complete HTTP or HTTPS server URL.")
             return
         }
@@ -127,10 +140,30 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 .setTitle("Trust this HTTP server?")
                 .setMessage("HTTP traffic is not encrypted. Bearmes will allow cleartext only for ${uri.host} because you explicitly configured it. Microphone access normally requires HTTPS.")
                 .setNegativeButton("Cancel", null)
-                .setPositiveButton("Trust and connect") { _, _ -> saveAndOpen(normalized) }
+                .setPositiveButton("Trust and check") { _, _ -> verifyAndSave(normalized, button, progress, status) }
                 .show()
         } else {
-            saveAndOpen(normalized)
+            verifyAndSave(normalized, button, progress, status)
+        }
+    }
+
+    private fun verifyAndSave(url: String, button: Button, progress: ProgressBar, status: TextView) {
+        button.isEnabled = false
+        progress.visibility = View.VISIBLE
+        status.text = "Checking for a Hermes server…"
+        verifierExecutor.execute {
+            val result = HermesServerVerifier.verify(url)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                button.isEnabled = true
+                progress.visibility = View.GONE
+                if (result.isHermes) {
+                    status.text = "Hermes ${result.version ?: "server"} verified"
+                    saveAndOpen(url)
+                } else {
+                    status.text = "Not a verified Hermes server: ${result.detail}"
+                }
+            }
         }
     }
 
@@ -416,6 +449,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
         pendingWebPermission?.deny()
         fileCallback?.onReceiveValue(null)
         destroyWebView()
+        verifierExecutor.shutdownNow()
         super.onDestroy()
     }
 
