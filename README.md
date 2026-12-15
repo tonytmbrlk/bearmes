@@ -11,7 +11,7 @@
 <p align="center">
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-native-7F52FF?logo=kotlin&logoColor=white" />
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" />
-  <img alt="Release 1.2.0" src="https://img.shields.io/badge/release-1.2.0-111318" />
+  <a href="https://github.com/tonytmbrlk/bearmes/releases/latest"><img alt="Release 1.2.0" src="https://img.shields.io/badge/release-1.2.0-111318" /></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue" /></a>
 </p>
 
@@ -40,6 +40,12 @@ Bearmes stores named server connections, verifies each Hermes health response, a
 The application intentionally stays small: one Android activity, one server verifier, AndroidX compatibility libraries, and no general-purpose application framework.
 
 Current release: **1.2.0** (`versionCode 10`). The primary physical test device is a Samsung Galaxy S25 Ultra. Bluetooth behavior still requires device-specific testing and is not claimed as universally verified.
+
+## Install the latest release
+
+Download the signed APK from the [latest Bearmes release](https://github.com/tonytmbrlk/bearmes/releases/latest), open it on your Android device, and approve installation from that source when Android asks.
+
+Installing a newer Bearmes APK over the existing app preserves saved environments, cookies, web storage, and login sessions because official releases use the same application ID and signing key. Do not uninstall the app or clear its storage when updating. Older signed APKs and their checksums remain available on the [complete Releases page](https://github.com/tonytmbrlk/bearmes/releases).
 
 ## Reproducible Linux build
 
@@ -70,7 +76,7 @@ Edit `keystore.properties`, then build:
 
 The signed APK is written to `app/build/outputs/apk/release/app-release.apk`. Never commit the keystore or `keystore.properties`; both are ignored by Git.
 
-## Install and update without losing data
+## Install a local build with ADB
 
 Install the first build:
 
@@ -84,9 +90,7 @@ Update later with an APK signed by the **same keystore** and the same applicatio
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-`adb install -r` preserves saved environments, cookies, web storage, and login sessions. Do not uninstall the app or clear its storage. Back up the release keystore and its passwords; Android will reject an update signed with a different key.
-
-You can also copy or download the APK directly onto the phone and open it with Android's package installer. Approve installation from that source when Android asks. Installing a newer APK over the existing app preserves data as long as the application ID and signing key are unchanged.
+`adb install -r` preserves saved environments, cookies, web storage, and login sessions. Back up the release keystore and its passwords; Android will reject an update signed with a different key.
 
 ## Security notes
 
