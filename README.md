@@ -17,6 +17,20 @@
 
 Bearmes is a focused Kotlin and Android WebView shell for an existing Hermes deployment. It renders the real live Hermes interface and uses Hermes's own login flow—there is no independent API client, authentication system, relay, backend, or local model runtime.
 
+> [!IMPORTANT]
+> **Bearmes requires an existing Hermes installation.** It is a mobile client for Hermes's web interface, not a standalone Hermes distribution. Bearmes does not install or host Hermes, an operator, a model, or any backend service.
+
+## Before installing Bearmes
+
+You need:
+
+- Hermes already installed and running on a computer or server
+- The Hermes web interface reachable from the Android device over LAN, Tailscale, or another trusted network path
+- The complete Hermes URL, including `http://` or `https://` and any custom port
+- Any credentials required by that Hermes deployment
+
+Without a reachable Hermes server, Bearmes has nothing to connect to. Server installation, network exposure, firewall rules, DNS, and Hermes authentication are configured outside this app.
+
 ## Features
 
 - Named, saved Hermes environments with one-tap switching
