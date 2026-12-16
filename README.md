@@ -45,6 +45,11 @@ Complete `hermes setup`, choose a model provider, and verify that Hermes can ans
 
 Hermes listens only on the local machine by default. Remote browser access requires a sign-in provider as well as a reachable listener. The authoritative options and security details are in [Hermes Webapp Authentication](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/webapp-auth.md).
 
+> [!TIP]
+> **Recommended full-functionality setup:** use an `https://` Hermes URL, with **Tailscale Serve** as the simplest private option. Install Tailscale on both devices, keep Hermes listening on `127.0.0.1:9120`, and let Tailscale Serve provide tailnet-only HTTPS. This preserves WebView features that require a secure context, including microphone capture. The complete commands are in the Tailscale section below.
+
+Android's microphone permission and the webpage's security status are separate checks. Bearmes can grant Android permission, but it cannot override Chromium's secure-context requirement for `getUserMedia()`. Consequently, `http://<LAN-IP>:9120` and `http://<Tailscale-IP>:9120` cannot provide microphone recording even when the server and network are trusted. Only HTTPS—or loopback on the same physical device—satisfies that browser requirement. Bearmes intentionally does not weaken or bypass it.
+
 For a trusted LAN or an existing private VPN, configure a Hermes username and password, then listen on the machine's network interfaces:
 
 ```bash
@@ -53,7 +58,7 @@ hermes webapp --host 0.0.0.0 --port 9120 --no-open
 hermes webapp --status
 ```
 
-Open `http://<hermes-host-lan-ip>:9120` from another device. If the host firewall is enabled, allow TCP port `9120` only from the trusted LAN or VPN—not from the public internet. Plain HTTP is unencrypted and browsers disable secure-context features such as microphone capture, so this option is best limited to trusted local testing.
+Open `http://<hermes-host-lan-ip>:9120` from another device. If the host firewall is enabled, allow TCP port `9120` only from the trusted LAN or VPN—not from the public internet. This supports ordinary chat and many Webapp features, but it **does not support microphone capture** and cannot promise other secure-context browser APIs. Use it only for trusted local testing where those limitations are acceptable.
 
 For private remote access with working microphone capture, Tailscale Serve is the recommended route because it provides tailnet-only HTTPS. Install Tailscale on the Hermes host and Android device, join both to the same tailnet, then run on the Hermes host:
 
@@ -152,7 +157,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 
 ## Security notes
 
-HTTPS certificates are validated by Android's normal system trust store; Bearmes never bypasses certificate errors. Cleartext HTTP is accepted only after an explicit warning and app navigation/resource policy limits it to the configured host. Android WebView generally requires HTTPS for microphone access, even when the app permits a trusted HTTP server.
+HTTPS certificates are validated by Android's normal system trust store; Bearmes never bypasses certificate errors. Cleartext HTTP is accepted only after an explicit warning and app navigation/resource policy limits it to the configured host. Network HTTP origins cannot use microphone capture: Chromium exposes `getUserMedia()` only in a secure context, regardless of the Android permission Bearmes grants. Use Tailscale Serve or another correctly configured HTTPS endpoint for full functionality.
 
 Bluetooth audio uses Android's normal media and input routing. It must be verified on physical hardware; the project does not claim device-specific Bluetooth behavior without that test.
 
