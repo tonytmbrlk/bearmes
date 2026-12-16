@@ -31,6 +31,50 @@ You need:
 
 Without a reachable Hermes server, Bearmes has nothing to connect to. Server installation, network exposure, firewall rules, DNS, and Hermes authentication are configured outside this app.
 
+## Set up Hermes first
+
+If you do not already have a working Hermes installation, follow the upstream [Hermes Agent Quickstart](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/getting-started/quickstart.mdx) and [Installation guide](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/getting-started/installation.md). On Linux, macOS, or WSL2, the standard command-line installation is:
+
+```bash
+curl -fsSL https://hermesagent.com/install.sh | bash
+```
+
+Complete `hermes setup`, choose a model provider, and verify that Hermes can answer a normal local chat before adding remote access or Bearmes. Bearmes connects to the gateway Webapp created by `hermes webapp`; the older standalone `hermes dashboard` and `hermes serve` commands are not the recommended backend for a new Bearmes setup.
+
+### Make the Hermes Webapp reachable
+
+Hermes listens only on the local machine by default. Remote browser access requires a sign-in provider as well as a reachable listener. The authoritative options and security details are in [Hermes Webapp Authentication](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/webapp-auth.md).
+
+For a trusted LAN or an existing private VPN, configure a Hermes username and password, then listen on the machine's network interfaces:
+
+```bash
+hermes webapp password --username admin
+hermes webapp --host 0.0.0.0 --port 9120 --no-open
+hermes webapp --status
+```
+
+Open `http://<hermes-host-lan-ip>:9120` from another device. If the host firewall is enabled, allow TCP port `9120` only from the trusted LAN or VPN—not from the public internet. Plain HTTP is unencrypted and browsers disable secure-context features such as microphone capture, so this option is best limited to trusted local testing.
+
+For private remote access with working microphone capture, Tailscale Serve is the recommended route because it provides tailnet-only HTTPS. Install Tailscale on the Hermes host and Android device, join both to the same tailnet, then run on the Hermes host:
+
+```bash
+hermes webapp register --public-url https://<machine>.<tailnet>.ts.net
+hermes webapp --host 127.0.0.1 --port 9120 --no-open
+tailscale serve --bg 9120
+hermes webapp --status
+tailscale serve status
+```
+
+Use the resulting `https://<machine>.<tailnet>.ts.net` URL in Bearmes. Tailscale Serve remains private to devices and users permitted by the tailnet; do not substitute Tailscale Funnel unless you deliberately intend to publish Hermes to the public internet. See the current [Tailscale Serve documentation](https://tailscale.com/docs/features/tailscale-serve) for setup and access-control requirements.
+
+For a reverse proxy, custom domain, or other HTTPS tunnel, register the exact external origin with `hermes webapp register --public-url https://hermes.example.com` and follow the upstream authentication guide. Never forward the raw Hermes port directly from an internet router. After manually editing Hermes `config.yaml`, restart the gateway because it reads Webapp settings at startup:
+
+```bash
+hermes gateway restart
+```
+
+Verify the final URL in an ordinary browser on the Android device before adding it to Bearmes. The login page should load, authentication should succeed, and `hermes webapp --status` should report the same address.
+
 ## Features
 
 - Named, saved Hermes environments with one-tap switching
