@@ -31,12 +31,12 @@ You need:
 
 For the **recommended full-functionality setup**, you also need:
 
-- Tailscale installed on both the Hermes host and Android device
-- Both devices signed in and visible in the same tailnet
-- Permission in that tailnet to reach the Hermes host
-- Tailscale Serve and tailnet HTTPS enabled before configuring the Bearmes connection
+- A private or otherwise access-controlled path between the Android device and Hermes, such as a Tailscale tailnet, WireGuard, OpenVPN, ZeroTier, a corporate VPN, or another properly configured VPN
+- Permission for the Android device to reach the Hermes host through that private network
+- A valid `https://` endpoint provided by Tailscale Serve, a reverse proxy, or equivalent TLS termination
+- Hermes Webapp authentication configured before adding the connection to Bearmes
 
-Tailscale is optional if you already have another properly secured HTTPS reverse proxy or tunnel. If you plan to use the recommended route, complete the official [Install Tailscale](https://tailscale.com/docs/install) steps on both devices first, confirm they can see each other with `tailscale status`, and then continue to the Tailscale Serve commands below.
+Tailscale is one convenient option, not a Bearmes requirement. A self-hosted or port-forwarded VPN is also suitable when the VPN itself is securely configured and Hermes remains restricted to that private network. Full microphone support still requires HTTPS inside or in front of that VPN; a VPN does not turn an `http://` page into a browser secure context. If you choose Tailscale, complete the official [Install Tailscale](https://tailscale.com/docs/install) steps on both devices first, confirm they can see each other with `tailscale status`, and then continue to the Tailscale Serve example below.
 
 Without a reachable Hermes server, Bearmes has nothing to connect to. Server installation, network exposure, firewall rules, DNS, and Hermes authentication are configured outside this app.
 
@@ -55,7 +55,7 @@ Complete `hermes setup`, choose a model provider, and verify that Hermes can ans
 Hermes listens only on the local machine by default. Remote browser access requires a sign-in provider as well as a reachable listener. The authoritative options and security details are in [Hermes Webapp Authentication](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/webapp-auth.md).
 
 > [!TIP]
-> **Recommended full-functionality setup:** use an `https://` Hermes URL, with **Tailscale Serve** as the simplest private option. Install Tailscale on both devices, keep Hermes listening on `127.0.0.1:9120`, and let Tailscale Serve provide tailnet-only HTTPS. This preserves WebView features that require a secure context, including microphone capture. The complete commands are in the Tailscale section below.
+> **Recommended full-functionality setup:** use a private tailnet or another configured VPN together with an `https://` Hermes URL. **Tailscale Serve** is the simplest documented example because it provides both tailnet-only reachability and HTTPS. WireGuard, OpenVPN, ZeroTier, a corporate VPN, or a self-hosted VPN are equally valid when paired with a trusted HTTPS reverse proxy or equivalent TLS endpoint. This preserves WebView features that require a secure context, including microphone capture.
 
 Android's microphone permission and the webpage's security status are separate checks. Bearmes can grant Android permission, but it cannot override Chromium's secure-context requirement for `getUserMedia()`. Consequently, `http://<LAN-IP>:9120` and `http://<Tailscale-IP>:9120` cannot provide microphone recording even when the server and network are trusted. Only HTTPS—or loopback on the same physical device—satisfies that browser requirement. Bearmes intentionally does not weaken or bypass it.
 
@@ -69,7 +69,9 @@ hermes webapp --status
 
 Open `http://<hermes-host-lan-ip>:9120` from another device. If the host firewall is enabled, allow TCP port `9120` only from the trusted LAN or VPN—not from the public internet. This supports ordinary chat and many Webapp features, but it **does not support microphone capture** and cannot promise other secure-context browser APIs. Use it only for trusted local testing where those limitations are acceptable.
 
-For private remote access with working microphone capture, Tailscale Serve is the recommended route because it provides tailnet-only HTTPS. This section assumes the Tailscale prerequisite above is already complete: both devices are connected to the same tailnet and the Hermes host appears in `tailscale status`. Then run on the Hermes host:
+### Example: Tailscale Serve
+
+Tailscale Serve is the primary example because it combines private remote access with HTTPS. It is not the only supported network design. This section assumes both devices are already connected to the same tailnet and the Hermes host appears in `tailscale status`. Then run on the Hermes host:
 
 ```bash
 hermes webapp register --public-url https://<machine>.<tailnet>.ts.net
