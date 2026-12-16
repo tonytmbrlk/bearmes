@@ -11,7 +11,7 @@
 <p align="center">
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-native-7F52FF?logo=kotlin&logoColor=white" />
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" />
-  <a href="https://github.com/tonytmbrlk/bearmes/releases/latest"><img alt="Release 1.2.0" src="https://img.shields.io/badge/release-1.2.0-111318" /></a>
+  <a href="https://github.com/tonytmbrlk/bearmes/releases/latest"><img alt="Release 1.2.1" src="https://img.shields.io/badge/release-1.2.1-111318" /></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue" /></a>
 </p>
 
@@ -53,7 +53,7 @@ Bearmes stores named server connections, verifies each Hermes health response, a
 
 The application intentionally stays small: one Android activity, one server verifier, AndroidX compatibility libraries, and no general-purpose application framework.
 
-Current release: **1.2.0** (`versionCode 10`). The primary physical test device is a Samsung Galaxy S25 Ultra. Bluetooth behavior still requires device-specific testing and is not claimed as universally verified.
+Current release: **1.2.1** (`versionCode 11`). Microphone recording is physically verified on a Samsung Galaxy S25 Ultra. Bluetooth behavior still requires device-specific testing and is not claimed as universally verified.
 
 ## Install the latest release
 

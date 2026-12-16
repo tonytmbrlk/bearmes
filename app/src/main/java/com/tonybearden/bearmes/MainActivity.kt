@@ -67,12 +67,21 @@ class MainActivity : androidx.activity.ComponentActivity() {
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
+    ) { _ ->
         val request = pendingWebPermission ?: return@registerForActivityResult
         val grants = mutableListOf<String>()
-        if (results[Manifest.permission.RECORD_AUDIO] == true) grants += PermissionRequest.RESOURCE_AUDIO_CAPTURE
-        if (results[Manifest.permission.CAMERA] == true) grants += PermissionRequest.RESOURCE_VIDEO_CAPTURE
-        if (grants.isNotEmpty()) request.grant(grants.toTypedArray()) else request.deny()
+        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE in request.resources &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        ) grants += PermissionRequest.RESOURCE_AUDIO_CAPTURE
+        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE in request.resources &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        ) grants += PermissionRequest.RESOURCE_VIDEO_CAPTURE
+        if (grants.isNotEmpty()) {
+            request.grant(grants.toTypedArray())
+        } else {
+            request.deny()
+            toast("Bearmes could not obtain microphone or camera permission")
+        }
         pendingWebPermission = null
     }
 
@@ -242,6 +251,9 @@ class MainActivity : androidx.activity.ComponentActivity() {
             setOnClickListener { showAppMenu(this, connection) }
         }
         configureWebView(view, url, progress)
+        view.isFocusable = true
+        view.isFocusableInTouchMode = true
+        view.requestFocus()
         container.addView(view, android.widget.FrameLayout.LayoutParams(-1, -1))
         container.addView(progress, progressParams)
         container.addView(
@@ -340,6 +352,10 @@ class MainActivity : androidx.activity.ComponentActivity() {
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread { handleWebPermission(request, trusted) }
             }
+
+            override fun onPermissionRequestCanceled(request: PermissionRequest) {
+                if (pendingWebPermission === request) pendingWebPermission = null
+            }
         }
         view.setDownloadListener(downloadListener(configuredUrl))
     }
@@ -347,6 +363,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
     private fun handleWebPermission(request: PermissionRequest, trusted: URI) {
         if (!sameTrustedOrigin(request.origin, trusted)) {
             request.deny()
+            toast("Blocked microphone request from an unexpected web origin")
             return
         }
         val androidPermissions = mutableListOf<String>()
