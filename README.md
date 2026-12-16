@@ -29,6 +29,15 @@ You need:
 - The complete Hermes URL, including `http://` or `https://` and any custom port
 - Any credentials required by that Hermes deployment
 
+For the **recommended full-functionality setup**, you also need:
+
+- Tailscale installed on both the Hermes host and Android device
+- Both devices signed in and visible in the same tailnet
+- Permission in that tailnet to reach the Hermes host
+- Tailscale Serve and tailnet HTTPS enabled before configuring the Bearmes connection
+
+Tailscale is optional if you already have another properly secured HTTPS reverse proxy or tunnel. If you plan to use the recommended route, complete the official [Install Tailscale](https://tailscale.com/docs/install) steps on both devices first, confirm they can see each other with `tailscale status`, and then continue to the Tailscale Serve commands below.
+
 Without a reachable Hermes server, Bearmes has nothing to connect to. Server installation, network exposure, firewall rules, DNS, and Hermes authentication are configured outside this app.
 
 ## Set up Hermes first
@@ -60,7 +69,7 @@ hermes webapp --status
 
 Open `http://<hermes-host-lan-ip>:9120` from another device. If the host firewall is enabled, allow TCP port `9120` only from the trusted LAN or VPN—not from the public internet. This supports ordinary chat and many Webapp features, but it **does not support microphone capture** and cannot promise other secure-context browser APIs. Use it only for trusted local testing where those limitations are acceptable.
 
-For private remote access with working microphone capture, Tailscale Serve is the recommended route because it provides tailnet-only HTTPS. Install Tailscale on the Hermes host and Android device, join both to the same tailnet, then run on the Hermes host:
+For private remote access with working microphone capture, Tailscale Serve is the recommended route because it provides tailnet-only HTTPS. This section assumes the Tailscale prerequisite above is already complete: both devices are connected to the same tailnet and the Hermes host appears in `tailscale status`. Then run on the Hermes host:
 
 ```bash
 hermes webapp register --public-url https://<machine>.<tailnet>.ts.net
