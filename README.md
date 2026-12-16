@@ -28,9 +28,12 @@ Hermes now provides an official native mobile app, and it may be the better choi
 - Webapp layout, themes, sessions, files, previews, audio, and read-aloud/TTS behavior stay aligned with the connected Hermes deployment as those features evolve.
 - Bearmes connects directly to the Webapp URL and needs no separate mobile connector plugin or Bearmes service.
 - Bearmes adds no account of its own. It supports the authentication already configured on the self-hosted Webapp, including local username/password setups that do not require a Bearmes or Nous cloud account.
-- Multiple saved Hermes environments can be switched without turning them into a new local agent environment on the phone.
+- Multiple existing Hermes deployments can be saved and switched without creating a new local agent environment on the phone.
 
 Bearmes is therefore best described as a lightweight, Webapp-faithful Android client. It is not intended to out-native the official app; it exists for people who prefer parity with their existing browser/desktop Webapp and the smallest possible client-side layer.
+
+> [!NOTE]
+> **Bearmes does not act as its own Hermes environment.** Its saved “environments” are only named connection bookmarks containing an existing server URL. Bearmes does not create or duplicate Hermes agents, profiles, sessions, models, tools, privileges, workspaces, themes, or server configuration. Selecting a connection simply opens that server's existing Webapp, preserving its one-to-one look, feel, settings, and workflow without adding a separate Bearmes-specific setup layer.
 
 ## Before installing Bearmes
 
@@ -105,7 +108,7 @@ Verify the final URL in an ordinary browser on the Android device before adding 
 
 ## Features
 
-- Named, saved Hermes environments with one-tap switching
+- Named bookmarks for existing Hermes servers with one-tap switching
 - First-run server configuration for HTTPS or explicitly trusted HTTP URLs
 - Tailscale MagicDNS names and custom ports
 - Persistent WebView cookies, local storage, and login sessions
@@ -121,7 +124,7 @@ Tap the narrow **⋮** handle on the right edge from any Hermes page to switch o
 
 ## How it works
 
-Bearmes stores named server connections, verifies each Hermes health response, and opens the selected origin in a native WebView. Hermes remains responsible for the interface, authentication, conversations, privileges, and server-side behavior. WebView cookies and web storage persist across ordinary app restarts, environment switches, and updates. Existing single-server installations migrate automatically when upgraded.
+Bearmes stores named server connections, verifies each Hermes health response, and opens the selected origin in a native WebView. A saved connection is only a URL bookmark—it is not a new Hermes environment or a copy of the remote one. Hermes remains solely responsible for the agents, profiles, interface, authentication, conversations, models, tools, privileges, workspaces, themes, and all other server-side behavior. WebView cookies and web storage persist across ordinary app restarts, connection switches, and updates. Existing single-server Bearmes installations migrate automatically when upgraded.
 
 The application intentionally stays small: one Android activity, one server verifier, AndroidX compatibility libraries, and no general-purpose application framework.
 
