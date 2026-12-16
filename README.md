@@ -5,7 +5,7 @@
 <h1 align="center">Bearmes</h1>
 
 <p align="center">
-  <strong>A lightweight native Android home for your self-hosted Hermes web interface.</strong>
+  <strong>The faithful Android shell for the self-hosted Hermes Webapp you already use.</strong>
 </p>
 
 <p align="center">
@@ -15,10 +15,22 @@
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue" /></a>
 </p>
 
-Bearmes is a focused Kotlin and Android WebView shell for an existing Hermes deployment. It renders the real live Hermes interface and uses Hermes's own login flow—there is no independent API client, authentication system, relay, backend, or local model runtime.
+Bearmes is a focused Kotlin and Android WebView shell for an existing Hermes deployment. Instead of translating Hermes into a separate mobile-specific interface, it renders the real live Webapp from your server and uses that deployment's existing login flow. There is no independent API client, Bearmes account, authentication system, connector plugin, relay, backend, or local model runtime.
 
 > [!IMPORTANT]
 > **Bearmes requires an existing Hermes installation.** It is a mobile client for Hermes's web interface, not a standalone Hermes distribution. Bearmes does not install or host Hermes, an operator, a model, or any backend service.
+
+## Why Bearmes when Hermes has an official mobile app?
+
+Hermes now provides an official native mobile app, and it may be the better choice for native notifications and mobile-specific integrations. Bearmes intentionally serves a different preference: **keep the experience as close as possible to the Hermes Webapp already running on your workstation or server.**
+
+- The screen is the actual live Hermes Webapp, not a separately implemented mobile interpretation of it.
+- Webapp layout, themes, sessions, files, previews, audio, and read-aloud/TTS behavior stay aligned with the connected Hermes deployment as those features evolve.
+- Bearmes connects directly to the Webapp URL and needs no separate mobile connector plugin or Bearmes service.
+- Bearmes adds no account of its own. It supports the authentication already configured on the self-hosted Webapp, including local username/password setups that do not require a Bearmes or Nous cloud account.
+- Multiple saved Hermes environments can be switched without turning them into a new local agent environment on the phone.
+
+Bearmes is therefore best described as a lightweight, Webapp-faithful Android client. It is not intended to out-native the official app; it exists for people who prefer parity with their existing browser/desktop Webapp and the smallest possible client-side layer.
 
 ## Before installing Bearmes
 
